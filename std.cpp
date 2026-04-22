@@ -1,40 +1,94 @@
-#include <iostream>
-#include <set>
-#include <cstdio>
+#include <bits/stdc++.h>
+
+#ifdef LOCAL
+
+#include "../debug.cpp"
+
+#else
+#define debug(...) (void)(0721)
+#endif
+
+#define sz(a) (int)(a).size()
 
 using namespace std;
 
-int a[200001];
-multiset<int> s;
+using i64 = long long;
+using u64 = unsigned long long;
 
-void solve(){
-    int n, m, l;
-    scanf("%d %d %d", &n, &m, &l);
-    for (int i = 1; i <= n; i++){
-        scanf("%d", &a[i]);
+void run(int testCase) {
+    int n, q;
+    cin >> n >> q;
+    vector<int> a(n), b(n);
+    vector<int> pos(n);
+    for (int i = 0; i < n; ++i) {
+        cin >> a[i];
+        a[i]--;
+        pos[a[i]] = i;
     }
-    s.clear();
-    for (int i = 1; i <= m; i++){
-        s.insert(0);
+    vector<int> c(n);
+    vector<int> d(n);
+    for (int i = 0; i < n; ++i) {
+        cin >> b[i];
+        b[i]--;
+        c[i] = pos[b[i]];
+        d[c[i]] = i;
     }
-    for (int i = 1; i <= n; i++){
-        while (s.size() > n - i + 2) s.erase(s.begin());
-        for (int j = a[i - 1] + 1; j <= a[i]; j++){
-            int mind = *s.begin();
-            s.erase(s.begin());
-            s.insert(mind + 1);
+    i64 sum = 0;
+    sum += c[0];
+    for (int i = 0; i + 1 < n; ++i) {
+        sum += (c[i + 1] - c[i] + n) % n - 1;
+    }
+    auto f = [&](int i, int x) {
+        if (i > 0) {
+            sum -= (c[i] - c[i - 1] + n) % n - 1;
+        } else {
+            sum -= c[i];
         }
-        s.erase(--s.end());
-        s.insert(0);
+        if (i + 1 < n) {
+            sum -= (c[i + 1] - c[i] + n) % n - 1;
+        }
+        c[i] = x;
+        if (i > 0) {
+            sum += (c[i] - c[i - 1] + n) % n - 1;
+        } else {
+            sum += c[i];
+        }
+        if (i + 1 < n) {
+            sum += (c[i + 1] - c[i] + n) % n - 1;
+        }
+    };
+    cout << sum << '\n';
+    q--;
+    while (q--) {
+        int op, x, y;
+        cin >> op >> x >> y;
+        x--, y--;
+        if (op == 1) {
+            swap(a[x], a[y]);
+            swap(pos[a[x]], pos[a[y]]);
+            int i = d[x], j = d[y];
+            swap(d[x], d[y]);
+            f(i, y);
+            f(j, x);
+        } else {
+            swap(b[x], b[y]);
+            int cx = c[x], cy = c[y];
+            f(x, cy);
+            f(y, cx);
+            d[c[x]] = x;
+            d[c[y]] = y;
+        }
+        cout << sum << '\n';
     }
-    cout << *(--s.end()) + (l - a[n]) << endl;
 }
 
-int main(){
-    int t;
-    scanf("%d", &t);
-    for (int cas = 1; cas <= t; cas++){
-        solve();
+int main() {
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int T = 1;
+    cin >> T;
+    for (int t = 1; t <= T; ++t) {
+        run(t);
     }
     return 0;
 }

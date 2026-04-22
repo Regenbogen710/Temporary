@@ -112,31 +112,45 @@ void init() {
 #define SYNC
 // #define MULTI
 
-const ll D = 5e3 + 10;
-ll mp[D + 10][D + 10];
 inline void solve() {
-    cin >> n >> m;
-    rep(i, 1, n) {
-        ll v = 0;
-        cin >> x >> y >> v;
-        mp[x + 1][y + 1] += v;
-    }
-    rep(i, 1, D) {
-        rep(j, 1, D) mp[i][j] += mp[i][j - 1];
-    }
-    rep(j, 1, D) {
-        rep(i, 1, D) mp[i][j] += mp[i - 1][j];
-    }
-    ll ans = 0;
-    for (ll i = 0; i + m <= D; i++) {
-        for (ll j = 0; j + m <= D; j++) {
-            ll res = mp[i + m][j + m] + mp[i][j];
-            ll res2 = - mp[i][j + m] - mp[i + m][j];
-            chkmax(ans, res + res2);
-        }
-    }
+    ll d = 0;
+    cin >> n >> d;
+    auto a = INN1(n);
+    auto b = INN1(n);
 
-    cout << ans << endl;
+    vector<ll> pos(n + 1), posb(n + 1);
+    rep(i, 1, n) pos[a[i]] = i;
+    rep(i, 1, n) b[i] = pos[b[i]];
+    rep(i, 1, n) posb[b[i]] = i;
+
+    auto cal = [&](ll i) {
+        if (i == n + 1) return 0ll;
+        return (b[i] - b[i - 1] - 1 + n) % n;
+    };
+
+    ll sum = 0;
+    rep(i, 1, n) sum += cal(i);
+    cout << sum << endl;
+    // OUT(b);
+
+    while (d-- > 1) {
+        ll opt = 0, x = 0, y = 0;
+        cin >> opt >> x >> y;
+        if (opt == 1) {
+            // pos[x], pos[y]
+            x = posb[x], y = posb[y];
+            if (x > y) swap(x, y);
+        }
+        sum -= cal(x) + cal(y) + cal(y + 1);
+        if (x + 1 != y) sum -= cal(x + 1);
+        swap(b[x], b[y]);
+        posb[b[x]] = x, posb[b[y]] = y;
+        sum += cal(x) + cal(y) + cal(y + 1);
+        if (x + 1 != y) sum += cal(x + 1);
+
+
+        cout << sum << endl;
+    }
 }
  
 bool Med;
